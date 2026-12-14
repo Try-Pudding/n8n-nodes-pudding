@@ -1,0 +1,25 @@
+# n8n accepts only community nodes published from a public repository's GitHub Action, with provenance.
+name: Publish
+
+on:
+  push:
+    tags: ['*.*.*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm test
+      - run: npm run release
+        env:
+          # Not needed once npm's trusted publishing knows this repository
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

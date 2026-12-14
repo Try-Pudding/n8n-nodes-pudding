@@ -1,0 +1,56 @@
+{
+	"name": "@trypudding/n8n-nodes-pudding",
+	"version": "0.1.0",
+	"description": "Find, research and contact business leads with Pudding, from n8n",
+	"license": "MIT",
+	"homepage": "https://app.trypudding.co.uk/docs/api",
+	"keywords": [
+		"n8n-community-node-package",
+		"crm",
+		"leads",
+		"enrichment",
+		"uk companies"
+	],
+	"author": {
+		"name": "Pudding",
+		"email": "support@trypudding.co.uk"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Try-Pudding/n8n-nodes-pudding.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "npm run build && node --test test/nodes.test.js",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist",
+		"!dist/*.tsbuildinfo"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/PuddingApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Pudding/Pudding.node.js",
+			"dist/nodes/PuddingTrigger/PuddingTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "1.5.5",
+		"eslint": "9.39.4",
+		"prettier": "3.8.3",
+		"release-it": "21.2.0",
+		"typescript": "5.9.3"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
