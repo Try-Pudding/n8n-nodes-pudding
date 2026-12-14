@@ -34,6 +34,14 @@ test('creates or updates a contact, with custom fields as an object', async () =
 	assert.deepEqual(calls[0].body, { email: 'a@example.com', customFields: { tier: 'gold' } });
 });
 
+test('logs a call', async () => {
+	const { calls } = await run(
+		{ resource: 'call', operation: 'log', source: 'pbx', externalId: '42', phone: '+442079460000', additionalFields: { startedAt: '2026-12-14T09:30:00+01:00', createContact: true } },
+		{ 'POST /calls': { id: 'a1' } },
+	);
+	assert.deepEqual(calls[0].body, { source: 'pbx', externalId: '42', phone: '+442079460000', startedAt: '2026-12-14T08:30:00.000Z', createContact: true });
+});
+
 test('reads a list page by page', async () => {
 	const { calls, rows } = await run(
 		{ resource: 'deal', operation: 'getAll', returnAll: true, filters: {} },

@@ -96,10 +96,10 @@ async function runOperation(this: IExecuteFunctions, op: Operation, i: number): 
 	for (const { name } of op.required ?? []) given[name] = this.getNodeParameter(name, i) as string;
 	if (op.optional) Object.assign(given, this.getNodeParameter(op.list ? 'filters' : 'additionalFields', i, {}));
 
+	for (const key of ['createdAfter', 'updatedAfter', 'startedAt']) {
+		if (given[key]) given[key] = new Date(given[key] as string).toISOString();
+	}
 	if (op.list) {
-		for (const key of ['createdAfter', 'updatedAfter']) {
-			if (given[key]) given[key] = new Date(given[key] as string).toISOString();
-		}
 		const limit = this.getNodeParameter('returnAll', i) ? Infinity : (this.getNodeParameter('limit', i) as number);
 		return await puddingList.call(this, path, given, limit, i);
 	}

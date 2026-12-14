@@ -17,6 +17,7 @@ Version 0.1.0 is not on npm yet. Once it is: in n8n, open **Settings**, then **C
 | --- | --- |
 | Contact, company | Create or update (by email or domain), get, get many, update, delete |
 | Deal | Create, get, get many, update, delete |
+| Call | Log, or update one logged before |
 | List | Get many, add contacts |
 | Email | Verify, find person, find company |
 | UK company | Search, get, unlock |

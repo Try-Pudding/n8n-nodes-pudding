@@ -59,6 +59,9 @@ const companyDetails = [
 	text('Industry', 'industry'),
 	text('Website', 'website'),
 	text('Number of Employees', 'employeeCount'),
+	text('Phone', 'phone'),
+	text('City', 'city'),
+	text('Country', 'country'),
 	text('Description', 'description'),
 	ownerId,
 	customFields,
@@ -103,7 +106,7 @@ export const OPERATIONS: Operation[] = [
 		description: 'Create a contact, or update the one with this email',
 		method: 'POST', path: '/contacts/upsert', required: [email], optional: contactDetails,
 	},
-	...records('contact', 'contact', 'contacts', '/contacts', [search, ...since, ownerId], [email, ...contactDetails]),
+	...records('contact', 'contact', 'contacts', '/contacts', [search, text('Phone', 'phone', { description: 'However it is written' }), ...since, ownerId], [email, ...contactDetails]),
 	{
 		resource: 'company', operation: 'upsert', label: 'Create or Update', action: 'Create or update a company',
 		description: 'Create a company, or update the one with this domain',
@@ -112,7 +115,7 @@ export const OPERATIONS: Operation[] = [
 	...records('company', 'company', 'companies', '/companies', [search, ...since, ownerId], [text('Name', 'name'), domain, ...companyDetails]),
 	{
 		resource: 'deal', operation: 'create', label: 'Create', action: 'Create a deal', description: 'Create a deal',
-		method: 'POST', path: '/deals', required: [text('Name', 'name')], optional: [text('Contact ID', 'contactId'), ...dealDetails, customFields],
+		method: 'POST', path: '/deals', required: [text('Name', 'name')], optional: [text('Contact ID', 'primaryContactId'), ...dealDetails, customFields],
 	},
 	...records('deal', 'deal', 'deals', '/deals', [search, ...since, text('Company ID', 'companyId'), ownerId], [text('Name', 'name'), dealStatus, text('Contact ID', 'primaryContactId'), ...dealDetails]),
 	{
@@ -122,6 +125,32 @@ export const OPERATIONS: Operation[] = [
 	{
 		resource: 'list', operation: 'addContacts', label: 'Add Contacts', action: 'Add contacts to a list', description: 'Add contacts to a list',
 		method: 'POST', path: '/lists/{id}/members', required: [text('Contact IDs', 'contactIds', { description: 'One, or several with commas between them' })],
+	},
+	{
+		resource: 'call', operation: 'log', label: 'Log', action: 'Log a call', description: 'Put a phone call on someone’s timeline, or update one logged before',
+		method: 'POST', path: '/calls',
+		required: [
+			text('Source', 'source', { placeholder: 'my-phone-system', description: 'The app the call comes from, in small letters' }),
+			text('Call ID', 'externalId', { description: 'The call’s ID in that app. The same ID again updates the call.' }),
+			text('Phone', 'phone', { placeholder: '+442079460000', description: 'The other person’s number' }),
+		],
+		optional: [
+			{ displayName: 'Add as a Contact', name: 'createContact', type: 'boolean', default: true, description: 'Whether to add the caller when nobody has this number' },
+			email,
+			text('First Name', 'firstName'),
+			text('Last Name', 'lastName'),
+			{ displayName: 'Direction', name: 'direction', type: 'options', default: 'inbound', options: [{ name: 'Inbound', value: 'inbound' }, { name: 'Outbound', value: 'outbound' }] },
+			{
+				displayName: 'Result', name: 'result', type: 'options', default: 'answered',
+				options: [{ name: 'Answered', value: 'answered' }, { name: 'Missed', value: 'missed' }, { name: 'Voicemail', value: 'voicemail' }],
+			},
+			{ displayName: 'Started At', name: 'startedAt', type: 'dateTime', default: '' },
+			{ displayName: 'Length (Seconds)', name: 'durationSeconds', type: 'number', default: 0 },
+			text('Summary', 'summary'),
+			text('Outcome', 'outcome'),
+			text('Recording URL', 'recordingUrl'),
+			text('Link to the Call', 'url'),
+		],
 	},
 	{
 		resource: 'email', operation: 'verify', label: 'Verify', action: 'Verify an email address', description: 'Check that an email address exists. Costs credits.',
@@ -173,6 +202,7 @@ export const SIMPLE_FIELDS: Record<string, string[]> = {
 export const canSimplify = ({ resource, operation }: Operation) => resource in SIMPLE_FIELDS && (operation === 'get' || operation === 'getAll');
 
 const RESOURCES: INodePropertyOptions[] = [
+	{ name: 'Call', value: 'call' },
 	{ name: 'Company', value: 'company' },
 	{ name: 'Contact', value: 'contact' },
 	{ name: 'Deal', value: 'deal' },
